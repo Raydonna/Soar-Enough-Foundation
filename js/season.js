@@ -1,0 +1,272 @@
+/* ============================================================
+   SOAR ENOUGH FOUNDATION — Seasonal layer (Christmas + New Year)
+
+   Switches itself on and off by the visitor's date, every year:
+     1 Dec – 26 Dec   christmas   lights, snow, greeting, countdown
+     27 Dec – 31 Dec  countdown   lights, gold sparkle, countdown
+     1 Jan – 14 Jan   newyear     lights, fireworks, greeting
+     rest of year     nothing, the site looks as normal
+
+   To preview any of them, add this to a page address:
+     ?season=christmas   ?season=countdown   ?season=newyear   ?season=off
+   ============================================================ */
+(() => {
+  const TEXT = {
+    christmas: {
+      badge: 'Merry Christmas from Soar Enough',
+      title: 'Merry Christmas from our family to yours',
+      body: 'Thank you for standing with young people. We pray this season fills your home with peace, joy and hope.',
+      button: 'Support Us This Christmas'
+    },
+    countdown: {
+      badge: 'A new year is almost here',
+      title: 'One more reason to hope: a new year is coming',
+      body: 'Thank you for every prayer, every hour and every gift. Step into the new year with us and help a young person soar.',
+      button: 'Start the Year With Us'
+    },
+    newyear: {
+      badge: 'Happy New Year from Soar Enough',
+      title: 'Happy New Year!',
+      body: 'A fresh start, and a new chance to help a young person soar. We are so glad to begin it with you.',
+      button: 'Join Us This Year'
+    }
+  };
+  const BULBS = {
+    christmas: ['#ef4056', '#ffc857', '#3fcc6d', '#f4923f'],
+    countdown: ['#ffc857', '#fff1cf', '#f4923f'],
+    newyear:   ['#ffc857', '#fff1cf', '#f4923f', '#3fcc6d']
+  };
+
+  const root = document.documentElement;
+
+  function pickSeason() {
+    const asked = new URLSearchParams(location.search).get('season');
+    if (asked === 'off') return null;
+    if (Object.hasOwn(TEXT, asked || '')) return asked;
+    const now = new Date(), m = now.getMonth(), d = now.getDate();
+    if (m === 11) return d <= 26 ? 'christmas' : 'countdown';
+    if (m === 0 && d <= 14) return 'newyear';
+    return null;
+  }
+
+  /* The year being welcomed: this one in January, otherwise the next */
+  function newYear() {
+    const now = new Date();
+    return now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const season = pickSeason();
+    if (!season) return;
+    root.classList.add('season', 'season-' + season);
+    addLights(season);
+    addGreeting(season);
+    const scene = addScene(season);
+    addToggle(scene);
+  });
+
+  /* ---------- String lights ---------- */
+  function addLights(season) {
+    const nav = document.getElementById('mainNav');
+    if (!nav) return;
+    const box = document.createElement('div');
+    box.className = 'season-lights';
+    box.setAttribute('aria-hidden', 'true');
+    nav.appendChild(box);
+    const colors = BULBS[season];
+    let drawn = 0;
+
+    function draw() {
+      const w = window.innerWidth;
+      if (w === drawn) return;
+      drawn = w;
+      const swags = Math.max(2, Math.round(w / 210));
+      const span = w / swags, sag = 32, per = 5;
+      let wire = 'M0,0', bulbs = '', n = 0;
+      for (let s = 0; s < swags; s++) {
+        const x0 = s * span;
+        wire += ` Q${x0 + span / 2},${sag} ${x0 + span},0`;
+        for (let i = 0; i < per; i++) {
+          const t = (i + 0.5) / per;
+          const x = x0 + span * t, y = 2 * t * (1 - t) * sag;
+          const c = colors[n % colors.length];
+          bulbs += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+            <g class="bulb b${n % 3}"><circle class="glow" cy="11" r="11" fill="${c}"/>
+            <path d="M-3.6,4 C-7,10 -4,17 0,18 C4,17 7,10 3.6,4Z" fill="${c}"/></g>
+            <rect class="cap" x="-3" y="-1" width="6" height="6" rx="1.5"/></g>`;
+          n++;
+        }
+      }
+      box.innerHTML = `<svg width="${w}" height="44"><path class="wire" d="${wire}"/>${bulbs}</svg>`;
+    }
+    draw();
+    window.addEventListener('resize', draw);
+  }
+
+  /* ---------- Words ---------- */
+  function addGreeting(season) {
+    const t = TEXT[season];
+
+    const badge = document.querySelector('.hero-badge');
+    if (badge) badge.innerHTML = `<span class="pulse"></span> ${t.badge}`;
+
+    const heading = document.querySelector('.page-banner h1');
+    if (heading) heading.insertAdjacentHTML('beforebegin', `<div><span class="season-chip">${t.badge}</span></div>`);
+
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    const year = newYear();
+    const side = season === 'newyear'
+      ? `<div class="season-side-title">Welcome to</div><div class="season-year">${year}</div>`
+      : `<div class="season-side-title">Counting down to ${year}</div>
+         <div class="season-clock" role="timer">
+           <div><b data-t="d">0</b><span>Days</span></div>
+           <div><b data-t="h">0</b><span>Hours</span></div>
+           <div><b data-t="m">0</b><span>Minutes</span></div>
+           <div><b data-t="s">0</b><span>Seconds</span></div>
+         </div>`;
+    hero.insertAdjacentHTML('afterend', `
+      <section class="season-greeting" aria-label="Season's greetings">
+        <div class="container"><div class="season-card">
+          <div><h2>${t.title}</h2><p>${t.body}</p>
+            <a href="contact.html" class="btn btn-white">${t.button}</a></div>
+          <div class="season-side">${side}</div>
+        </div></div>
+      </section>`);
+    if (season !== 'newyear') startClock(new Date(year, 0, 1));
+  }
+
+  function startClock(target) {
+    const el = k => document.querySelector(`.season-clock [data-t="${k}"]`);
+    const parts = { d: el('d'), h: el('h'), m: el('m'), s: el('s') };
+    const pad = n => String(n).padStart(2, '0');
+    const timer = setInterval(tick, 1000);
+    function tick() {
+      const left = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+      parts.d.textContent = Math.floor(left / 86400);
+      parts.h.textContent = pad(Math.floor(left / 3600) % 24);
+      parts.m.textContent = pad(Math.floor(left / 60) % 60);
+      parts.s.textContent = pad(left % 60);
+      if (left === 0) {               /* midnight */
+        clearInterval(timer);
+        document.querySelector('.season-side-title').textContent = 'Happy New Year!';
+      }
+    }
+    tick();
+  }
+
+  /* ---------- Moving scene behind the page heading ---------- */
+  function addScene(season) {
+    const host = document.querySelector('.hero, .page-banner');
+    if (!host) return null;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'season-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const rand = (a, b) => a + Math.random() * (b - a);
+    let w = 0, h = 0, flakes = [], sparks = [], nextBurst = 0;
+    let frame = 0, last = 0, wanted = false, onScreen = true;
+
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = host.clientWidth; h = host.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = season === 'newyear' ? 0 : Math.min(110, Math.round(w * h / 11000));
+      flakes = Array.from({ length: count }, () => ({
+        x: rand(0, w), y: rand(0, h), r: rand(1, 3.4),
+        v: rand(18, 46), sway: rand(6, 22), p: rand(0, 6.28), a: rand(.35, .9)
+      }));
+    }
+
+    function drawFlakes(dt, now) {
+      const gold = season === 'countdown';
+      ctx.fillStyle = gold ? '#ffd27a' : '#fff';
+      for (const f of flakes) {
+        f.y += f.v * dt;
+        if (f.y > h + 5) { f.y = -5; f.x = rand(0, w); }
+        const x = f.x + Math.sin(now / 1400 + f.p) * f.sway;
+        ctx.globalAlpha = gold ? f.a * (.55 + .45 * Math.sin(now / 420 + f.p)) : f.a;
+        ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawFireworks(dt, now) {
+      if (now > nextBurst) {
+        nextBurst = now + rand(1100, 2000);
+        const x = rand(w > 900 ? w * .55 : w * .1, w * .94), y = h * rand(.2, .36);
+        const color = BULBS.newyear[Math.floor(rand(0, 4))];
+        const reach = Math.min(190, w * .32);
+        for (let i = 0; i < 64; i++) {
+          const a = i / 64 * 6.283, v = reach * rand(.6, 1.25);
+          sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color });
+        }
+      }
+      ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (const s of sparks) {
+        s.life -= dt / 1.9;
+        const drag = Math.exp(-1.5 * dt);
+        s.vx *= drag; s.vy = s.vy * drag + 34 * dt;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.strokeStyle = s.color;
+        ctx.beginPath(); ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.vx * .09, s.y - s.vy * .09); ctx.stroke();
+      }
+      sparks = sparks.filter(s => s.life > 0);
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(now) {
+      const dt = Math.min(.05, (now - last) / 1000);
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+      if (season === 'newyear') drawFireworks(dt, now); else drawFlakes(dt, now);
+      frame = requestAnimationFrame(loop);
+    }
+
+    function update() {
+      const run = wanted && onScreen;
+      if (run && !frame) { last = performance.now(); frame = requestAnimationFrame(loop); }
+      if (!run && frame) { cancelAnimationFrame(frame); frame = 0; }
+    }
+
+    size();
+    new ResizeObserver(() => {
+      if (host.clientWidth !== w || host.clientHeight !== h) size();
+    }).observe(host);
+    new IntersectionObserver(e => { onScreen = e[0].isIntersecting; update(); }).observe(host);
+    return { play(on) { wanted = on; update(); } };
+  }
+
+  /* ---------- Pause button (remembers the visitor's choice) ---------- */
+  function addToggle(scene) {
+    const KEY = 'sef-season-motion';
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+    let on = saved ? saved === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'season-toggle';
+    (document.querySelector('.hero, .page-banner') || document.body).appendChild(btn);
+
+    function apply() {
+      root.classList.toggle('season-paused', !on);
+      if (scene) scene.play(on);
+      const label = on ? 'Pause festive animation' : 'Play festive animation';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${
+        on ? '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' : '<path d="M7 4l13 8-13 8z"/>'}</svg>`;
+    }
+    btn.addEventListener('click', () => {
+      on = !on;
+      try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* storage blocked */ }
+      apply();
+    });
+    apply();
+  }
+})();

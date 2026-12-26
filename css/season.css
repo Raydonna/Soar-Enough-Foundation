@@ -1,0 +1,84 @@
+/* ============================================================
+   SOAR ENOUGH FOUNDATION — Seasonal layer (Christmas + New Year)
+   Only takes effect while js/season.js puts .season on <html>.
+   ============================================================ */
+.season{--berry:#a51c30;--berry-deep:#7d1022;--gold:#ffc857}
+
+/* ---------- String lights under the navbar ---------- */
+.season-lights{position:absolute;top:100%;left:0;width:100%;height:44px;
+  overflow:hidden;pointer-events:none;transition:opacity var(--t-fast) var(--ease)}
+.season-lights svg{display:block}
+.season-lights .wire{fill:none;stroke:#2c6b43;stroke-width:2}
+.season-lights .cap{fill:#1d4a2e}
+.season-lights .glow{opacity:.32}
+.season-lights .bulb{animation:seasonTwinkle 3.2s ease-in-out infinite}
+.season-lights .bulb.b1{animation-delay:-1.05s}
+.season-lights .bulb.b2{animation-delay:-2.1s}
+@keyframes seasonTwinkle{0%,100%{opacity:1}50%{opacity:.45}}
+.navbar:has(.hamburger.active) .season-lights{opacity:0}
+
+/* Room for the lights above the page headings */
+.season .hero-content{padding-top:190px}
+.season .page-banner .container{position:relative;z-index:1;padding-top:190px}
+
+/* ---------- Snow / sparkle / fireworks ---------- */
+.season-canvas{position:absolute;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none}
+
+/* ---------- Greeting on inner pages ---------- */
+.season-chip{display:inline-block;margin-bottom:14px;padding:6px 16px;
+  border-radius:var(--r-full);background:var(--berry);color:#fff;
+  font-size:.86rem;font-weight:600}
+.season-newyear .season-chip,.season-countdown .season-chip{
+  background:var(--gold);color:var(--green-900)}
+
+/* ---------- Home greeting card ---------- */
+.season-greeting{background:var(--gray-50);padding:56px 0 0}
+.season-card{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;
+  align-items:center;padding:52px;border-radius:var(--r-xl);
+  background:linear-gradient(135deg,var(--berry),var(--berry-deep));
+  color:#fff;box-shadow:var(--shadow-lg)}
+.season-countdown .season-card,.season-newyear .season-card{
+  background:linear-gradient(135deg,var(--green-700),var(--green-900))}
+.season-card h2{color:#fff;margin-bottom:14px;text-wrap:balance}
+.season-card p{color:rgba(255,255,255,.88);max-width:46ch;margin-bottom:26px}
+.season-side{text-align:center}
+.season-side-title{font-family:var(--font-display);font-size:1.25rem;
+  font-weight:600;color:var(--gold);margin-bottom:16px}
+.season-clock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.season-clock div{padding:16px 4px 12px;border-radius:var(--r-md);
+  background:rgba(0,0,0,.2)}
+.season-clock b{display:block;font-family:var(--font-display);
+  font-size:2.1rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.season-clock span{font-size:.8rem;color:rgba(255,255,255,.85)}
+.season-year{font-family:var(--font-display);font-weight:800;
+  font-size:clamp(4.5rem,11vw,8rem);line-height:1;color:var(--gold)}
+
+/* ---------- Pause / play decorations ---------- */
+.season-toggle{position:absolute;z-index:3;right:24px;bottom:18px;
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--white);color:var(--green-800);box-shadow:var(--shadow-md)}
+.season-toggle:hover{background:var(--green-50)}
+.season-toggle:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.season-paused .season-lights .bulb{animation:none}
+.season-paused .season-canvas{display:none}
+
+@media(max-width:900px){
+  .season-card{grid-template-columns:1fr;gap:34px;padding:40px 32px}
+}
+@media(max-width:768px){
+  .season .hero-content,.season .page-banner .container{padding-top:146px}
+  .season .page-banner .container{padding-bottom:72px}
+}
+@media(max-width:480px){
+  .season-greeting{padding-top:36px}
+  .season .hero-badge{font-size:.7rem;letter-spacing:.8px;padding:8px 14px}
+  .season-card{padding:32px 22px}
+  .season-clock{gap:8px}
+  .season-clock b{font-size:1.7rem}
+  .season-card .btn{white-space:normal}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .season .hero-content,.season .page-banner .container{padding-top:124px}
+}
