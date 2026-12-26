@@ -2,13 +2,14 @@
    SOAR ENOUGH FOUNDATION — Seasonal layer (Christmas + New Year)
 
    Switches itself on and off by the visitor's date, every year:
-     1 Dec – 26 Dec   christmas   lights, snow, greeting, countdown
+     1 Dec – 25 Dec   christmas   lights, snow, greeting, flyer, countdown
+     26 Dec           boxing      lights, snow, greeting, flyer, countdown
      27 Dec – 31 Dec  countdown   lights, gold sparkle, countdown
      1 Jan – 14 Jan   newyear     lights, fireworks, greeting
      rest of year     nothing, the site looks as normal
 
    To preview any of them, add this to a page address:
-     ?season=christmas   ?season=countdown   ?season=newyear   ?season=off
+     ?season=christmas   ?season=boxing   ?season=countdown   ?season=newyear   ?season=off
    ============================================================ */
 (() => {
   const TEXT = {
@@ -17,6 +18,12 @@
       title: 'Merry Christmas from our family to yours',
       body: 'Thank you for standing with young people. We pray this season fills your home with peace, joy and hope.',
       button: 'Support Us This Christmas'
+    },
+    boxing: {
+      badge: 'Happy Boxing Day from Soar Enough',
+      title: 'Happy Boxing Day!',
+      body: 'Wishing you a joyful Boxing Day filled with rest, good health, and quality time with your loved ones.',
+      button: 'Support Us This Season'
     },
     countdown: {
       badge: 'A new year is almost here',
@@ -31,6 +38,19 @@
       button: 'Join Us This Year'
     }
   };
+  /* Flyers, shown in the greeting card on their own days. To add one for
+     another season, put the image in /images and add a line here. */
+  const FLYERS = {
+    christmas: {
+      src: 'images/season-christmas.jpg', w: 828, h: 1020, name: 'Christmas',
+      alt: 'Christmas flyer from Soar Enough Foundation: Wishing you a Merry Christmas. May the peace, joy, and hope of this season fill your heart and homes, and may the new year bring greater health, strength, and opportunities to live a more purposeful life.'
+    },
+    boxing: {
+      src: 'images/season-boxing.jpg', w: 828, h: 1028, name: 'Boxing Day',
+      alt: 'Boxing Day flyer from Soar Enough Foundation: Wishing you a joyful Boxing Day filled with rest, good health, and quality time with your loved ones. Sport, health, wellness.'
+    }
+  };
+
   /* Surprise messages inside the gift boxes. Add, remove or edit freely. */
   const GIFTS = {
     christmas: [
@@ -42,6 +62,14 @@
       'Whatever this year took from you, may this season give you rest, joy and new strength.',
       'Kindness is a gift that fits everyone. Thank you for sharing yours.',
       'May God bless you and everyone you love this Christmas.'
+    ],
+    boxing: [
+      'Rest is a gift too. Take it slowly today, you have earned it.',
+      'May today bring you good food, good company and a good laugh.',
+      'Your gift today is a small challenge: share a meal, a call or a kind word with someone who may be alone.',
+      'May you be blessed with good health and strength for all that is ahead.',
+      'Go for a walk, stretch, breathe. Your body and your mind will thank you.',
+      '\u201cIt is more blessed to give than to receive.\u201d \u2014 Acts 20:35'
     ],
     countdown: [
       'You made it through every single day of this year. That is worth celebrating.',
@@ -64,6 +92,7 @@
   };
   const BULBS = {
     christmas: ['#ef4056', '#ffc857', '#3fcc6d', '#f4923f'],
+    boxing:    ['#a4d233', '#fff1cf', '#3fcc6d', '#ffc857'],
     countdown: ['#ffc857', '#fff1cf', '#f4923f'],
     newyear:   ['#ffc857', '#fff1cf', '#f4923f', '#3fcc6d']
   };
@@ -75,7 +104,7 @@
     if (asked === 'off') return null;
     if (Object.hasOwn(TEXT, asked || '')) return asked;
     const now = new Date(), m = now.getMonth(), d = now.getDate();
-    if (m === 11) return d <= 26 ? 'christmas' : 'countdown';
+    if (m === 11) return d <= 25 ? 'christmas' : d === 26 ? 'boxing' : 'countdown';
     if (m === 0 && d <= 14) return 'newyear';
     return null;
   }
@@ -156,12 +185,17 @@
            <div><b data-t="m">0</b><span>Minutes</span></div>
            <div><b data-t="s">0</b><span>Seconds</span></div>
          </div>`;
+    const flyer = FLYERS[season];
+    const picture = flyer && `<button type="button" class="season-flyer" aria-label="Open the ${flyer.name} flyer">
+      <img src="${flyer.src}" width="${flyer.w}" height="${flyer.h}" alt="${flyer.alt}" loading="lazy">
+      <span>View full size</span></button>`;
     hero.insertAdjacentHTML('afterend', `
       <section class="season-greeting" aria-label="Season's greetings">
         <div class="container"><div class="season-card">
           <div><h2>${t.title}</h2><p>${t.body}</p>
-            <a href="contact.html" class="btn btn-white">${t.button}</a></div>
-          <div class="season-side">${side}</div>
+            <a href="contact.html" class="btn btn-white">${t.button}</a>
+            ${flyer ? `<div class="season-side under">${side}</div>` : ''}</div>
+          ${flyer ? picture : `<div class="season-side">${side}</div>`}
         </div>
         <div class="season-gifts">
           <h3>We have a gift for you</h3>
@@ -170,7 +204,43 @@
         </div></div>
       </section>`);
     initGifts(season);
+    if (flyer) initFlyer(flyer);
     if (season !== 'newyear') startClock(new Date(year, 0, 1));
+  }
+
+  /* ---------- Flyer: full size, save, share ---------- */
+  function initFlyer(flyer) {
+    const box = document.createElement('dialog');
+    box.className = 'season-note season-poster';
+    box.setAttribute('aria-label', flyer.name + ' flyer');
+    const file = `Soar-Enough-${flyer.name.replace(/ /g, '-')}.jpg`;
+    box.innerHTML = `
+      <button type="button" class="season-note-close" aria-label="Close">&times;</button>
+      <img src="${flyer.src}" width="${flyer.w}" height="${flyer.h}" alt="${flyer.alt}" loading="lazy">
+      <div class="season-note-actions">
+        <a class="btn btn-primary" href="${flyer.src}" download="${file}">Save flyer</a>
+        <button type="button" class="btn btn-outline-dark" hidden>Share flyer</button>
+      </div>`;
+    document.body.appendChild(box);
+    const share = box.querySelector('.btn-outline-dark');
+    let photo = null;
+
+    /* Share sends the picture itself, on phones and browsers that allow it */
+    async function prepare() {
+      if (photo || !navigator.canShare) return;
+      try {
+        const blob = await (await fetch(flyer.src)).blob();
+        const f = new File([blob], file, { type: 'image/jpeg' });
+        if (navigator.canShare({ files: [f] })) { photo = f; share.hidden = false; }
+      } catch (e) { /* Save still works */ }
+    }
+    share.addEventListener('click', () => {
+      navigator.share({ files: [photo], text: `Happy ${flyer.name} from Soar Enough Foundation. ${location.origin}/`.replace('Happy Christmas', 'Merry Christmas') })
+        .catch(() => { /* visitor closed the share menu */ });
+    });
+    document.querySelector('.season-flyer').addEventListener('click', () => { box.showModal(); prepare(); });
+    box.querySelector('.season-note-close').addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
   }
 
   /* ---------- Gift boxes ---------- */

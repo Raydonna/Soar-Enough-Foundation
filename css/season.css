@@ -29,7 +29,7 @@
 .season-chip{display:inline-block;margin-bottom:14px;padding:6px 16px;
   border-radius:var(--r-full);background:var(--berry);color:#fff;
   font-size:.86rem;font-weight:600}
-.season-newyear .season-chip,.season-countdown .season-chip{
+.season-boxing .season-chip,.season-newyear .season-chip,.season-countdown .season-chip{
   background:var(--gold);color:var(--green-900)}
 
 /* ---------- Home greeting card ---------- */
@@ -38,7 +38,7 @@
   align-items:center;padding:52px;border-radius:var(--r-xl);
   background:linear-gradient(135deg,var(--berry),var(--berry-deep));
   color:#fff;box-shadow:var(--shadow-lg)}
-.season-countdown .season-card,.season-newyear .season-card{
+.season-boxing .season-card,.season-countdown .season-card,.season-newyear .season-card{
   background:linear-gradient(135deg,var(--green-700),var(--green-900))}
 .season-card h2{color:#fff;margin-bottom:14px;text-wrap:balance}
 .season-card p{color:rgba(255,255,255,.88);max-width:46ch;margin-bottom:26px}
@@ -53,6 +53,23 @@
 .season-clock span{font-size:.8rem;color:rgba(255,255,255,.85)}
 .season-year{font-family:var(--font-display);font-weight:800;
   font-size:clamp(4.5rem,11vw,8rem);line-height:1;color:var(--gold)}
+
+/* ---------- Flyer ---------- */
+.season-side.under{margin-top:36px;max-width:420px;text-align:left}
+.season-side.under .season-clock{text-align:center}
+.season-flyer{display:block;width:min(100%,340px);margin:0 auto;color:#fff;
+  font-size:.92rem;font-weight:600;transition:transform var(--t-norm) var(--ease)}
+.season-flyer img{width:100%;height:auto;border-radius:var(--r-md);
+  box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.season-flyer span{display:block;margin-top:14px;text-decoration:underline;
+  text-underline-offset:4px}
+.season-flyer:hover{transform:translateY(-4px)}
+.season-flyer:focus-visible{outline:3px solid var(--gold);outline-offset:6px;
+  border-radius:var(--r-md)}
+.season-poster.season-note{width:fit-content;max-width:calc(100vw - 32px);
+  padding:52px 20px 20px}
+.season-poster img{width:auto;height:auto;max-width:100%;
+  max-height:calc(100dvh - 190px);margin:0 auto 18px;border-radius:var(--r-sm)}
 
 /* ---------- Gift boxes ---------- */
 .season-gifts{text-align:center;padding:48px 0 0}
@@ -81,7 +98,7 @@
   height:fit-content;padding:44px 32px 34px;border:0;border-top:8px solid var(--berry);
   border-radius:var(--r-lg);background:#fff;text-align:center;
   box-shadow:var(--shadow-xl);overflow:visible}
-.season-countdown .season-note,.season-newyear .season-note{border-top-color:var(--gold)}
+.season-boxing .season-note,.season-countdown .season-note,.season-newyear .season-note{border-top-color:var(--gold)}
 .season-note::backdrop{background:rgba(10,58,28,.72)}
 .season-note h3{color:var(--green-800);margin-bottom:14px}
 .season-note-text{min-height:6.4em;display:grid;place-items:center;margin-bottom:22px;
@@ -89,6 +106,7 @@
   color:var(--gray-800);text-wrap:balance}
 .season-note-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .season-note-actions .btn{padding:13px 22px}
+.season-note-actions [hidden]{display:none}
 .season-note-close{position:absolute;top:8px;right:8px;width:44px;height:44px;
   font-size:1.7rem;line-height:1;color:var(--gray-600);border-radius:50%}
 .season-note-close:hover{background:var(--gray-100)}
