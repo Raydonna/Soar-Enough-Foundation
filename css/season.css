@@ -54,6 +54,47 @@
 .season-year{font-family:var(--font-display);font-weight:800;
   font-size:clamp(4.5rem,11vw,8rem);line-height:1;color:var(--gold)}
 
+/* ---------- Gift boxes ---------- */
+.season-gifts{text-align:center;padding:48px 0 0}
+.season-gifts h3{margin-bottom:4px}
+.season-gifts p{margin-bottom:20px}
+.season-gift-row{display:flex;justify-content:center;gap:clamp(12px,5vw,56px)}
+.season-gift{width:clamp(88px,26vw,140px);border-radius:var(--r-md);
+  transition:transform var(--t-norm) var(--ease)}
+.season-gift svg{display:block;width:100%;overflow:visible}
+.season-gift:hover{transform:translateY(-6px)}
+.season-gift:focus-visible{outline:3px solid var(--accent);outline-offset:6px}
+.season-gift .paper{fill:var(--berry)}
+.season-gift .ribbon,.season-gift .bow{fill:var(--gold)}
+.season-gift.g2 .paper{fill:var(--green-700)}
+.season-gift.g2 .ribbon,.season-gift.g2 .bow{fill:var(--orange-400)}
+.season-gift.g3 .paper{fill:var(--gold)}
+.season-gift.g3 .ribbon,.season-gift.g3 .bow{fill:var(--berry)}
+.season-gift .gift-lid .paper{stroke:rgba(0,0,0,.14);stroke-width:1}
+.season-gift .gift-lid{transform-origin:100px 60px;
+  transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+.season-gift:hover .gift-lid{transform:rotate(4deg)}
+.season-gift.open .gift-lid{transform:translate(8px,-26px) rotate(24deg)}
+.season-paused .season-gift,.season-paused .season-gift .gift-lid{transition:none}
+
+.season-note{position:fixed;inset:0;margin:auto;width:min(460px,calc(100vw - 40px));
+  height:fit-content;padding:44px 32px 34px;border:0;border-top:8px solid var(--berry);
+  border-radius:var(--r-lg);background:#fff;text-align:center;
+  box-shadow:var(--shadow-xl);overflow:visible}
+.season-countdown .season-note,.season-newyear .season-note{border-top-color:var(--gold)}
+.season-note::backdrop{background:rgba(10,58,28,.72)}
+.season-note h3{color:var(--green-800);margin-bottom:14px}
+.season-note-text{min-height:6.4em;display:grid;place-items:center;margin-bottom:22px;
+  font-family:var(--font-display);font-size:1.25rem;line-height:1.6;
+  color:var(--gray-800);text-wrap:balance}
+.season-note-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.season-note-actions .btn{padding:13px 22px}
+.season-note-close{position:absolute;top:8px;right:8px;width:44px;height:44px;
+  font-size:1.7rem;line-height:1;color:var(--gray-600);border-radius:50%}
+.season-note-close:hover{background:var(--gray-100)}
+.season-bit{position:absolute;left:50%;top:45%;width:9px;height:9px;
+  border-radius:2px;pointer-events:none}
+
 /* ---------- Pause / play decorations ---------- */
 .season-toggle{position:absolute;z-index:3;right:24px;bottom:18px;
   width:44px;height:44px;border-radius:50%;

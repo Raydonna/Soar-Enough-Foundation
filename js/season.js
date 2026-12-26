@@ -31,6 +31,37 @@
       button: 'Join Us This Year'
     }
   };
+  /* Surprise messages inside the gift boxes. Add, remove or edit freely. */
+  const GIFTS = {
+    christmas: [
+      'May your home be full of laughter, your table full of food, and your heart full of peace. Merry Christmas!',
+      '“For unto you is born this day in the city of David a Saviour, which is Christ the Lord.” — Luke 2:11',
+      'You are loved, you are seen, and you are enough. Have a joyful Christmas.',
+      'May the hope of Christmas stay with you long after the lights come down.',
+      'Your gift today is a small challenge: call someone you have not spoken to in a while and make them smile.',
+      'Whatever this year took from you, may this season give you rest, joy and new strength.',
+      'Kindness is a gift that fits everyone. Thank you for sharing yours.',
+      'May God bless you and everyone you love this Christmas.'
+    ],
+    countdown: [
+      'You made it through every single day of this year. That is worth celebrating.',
+      'Before the year ends, write down three things you are thankful for. You may find more than three.',
+      'Leave the worry behind and carry the lessons with you. Something good is ahead.',
+      'It is not too late to finish this year with one more act of kindness.',
+      'May the last days of this year bring you peace, and the first days of the next bring you joy.',
+      '“The LORD bless thee, and keep thee.” — Numbers 6:24'
+    ],
+    newyear: [
+      'Happy New Year! May this be the year you soar higher than you ever imagined.',
+      '“Behold, I will do a new thing; now it shall spring forth.” — Isaiah 43:19',
+      'New year, new mercies, new chances. Go and use them well.',
+      'Pick one dream this year and take one small step towards it today.',
+      'May doors open for you this year that no one can shut.',
+      'You do not have to do everything this year. Just keep going, and keep growing.',
+      'May your year be full of good health, good people and good news.',
+      'Someone younger is watching you and learning. Show them how to soar this year.'
+    ]
+  };
   const BULBS = {
     christmas: ['#ef4056', '#ffc857', '#3fcc6d', '#f4923f'],
     countdown: ['#ffc857', '#fff1cf', '#f4923f'],
@@ -131,9 +162,91 @@
           <div><h2>${t.title}</h2><p>${t.body}</p>
             <a href="contact.html" class="btn btn-white">${t.button}</a></div>
           <div class="season-side">${side}</div>
+        </div>
+        <div class="season-gifts">
+          <h3>We have a gift for you</h3>
+          <p>Pick a box and open it.</p>
+          <div class="season-gift-row">${[1, 2, 3].map(giftBox).join('')}</div>
         </div></div>
       </section>`);
+    initGifts(season);
     if (season !== 'newyear') startClock(new Date(year, 0, 1));
+  }
+
+  /* ---------- Gift boxes ---------- */
+  function giftBox(n) {
+    return `<button type="button" class="season-gift g${n}" aria-label="Open gift ${n}">
+      <svg viewBox="0 0 120 130" aria-hidden="true">
+        <g class="gift-base"><rect class="paper" x="16" y="62" width="88" height="62" rx="5"/>
+          <rect class="ribbon" x="52" y="62" width="16" height="62"/></g>
+        <g class="gift-lid"><path class="bow" d="M60,40 C40,8 14,18 28,34 C35,42 50,41 60,40 C80,8 106,18 92,34 C85,42 70,41 60,40Z"/>
+          <rect class="paper" x="9" y="40" width="102" height="25" rx="5"/>
+          <rect class="ribbon" x="52" y="40" width="16" height="25"/></g>
+      </svg></button>`;
+  }
+
+  function initGifts(season) {
+    const boxes = document.querySelectorAll('.season-gift');
+    const box = document.createElement('dialog');
+    box.className = 'season-note';
+    box.setAttribute('aria-labelledby', 'seasonNoteTitle');
+    box.innerHTML = `
+      <button type="button" class="season-note-close" aria-label="Close">&times;</button>
+      <h3 id="seasonNoteTitle">A gift for you</h3>
+      <p class="season-note-text" aria-live="polite"></p>
+      <div class="season-note-actions">
+        <button type="button" class="btn btn-primary" data-next>Open another</button>
+        <a class="btn btn-outline-dark" data-share target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+      </div>`;
+    document.body.appendChild(box);
+    const text = box.querySelector('.season-note-text');
+    const share = box.querySelector('[data-share]');
+    let queue = [], current = '', busy = false;
+
+    /* Every message is seen once before any of them repeats */
+    function next() {
+      if (!queue.length) {
+        queue = GIFTS[season].slice();
+        for (let i = queue.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [queue[i], queue[j]] = [queue[j], queue[i]];
+        }
+        if (queue.length > 1 && queue[queue.length - 1] === current) queue.reverse();
+      }
+      current = queue.pop();
+      text.textContent = current;
+      share.href = 'https://wa.me/?text=' + encodeURIComponent(
+        current + '\n\nFrom Soar Enough Foundation. Open your own gift: ' + location.origin + '/');
+      confetti();
+    }
+
+    function confetti() {
+      if (root.classList.contains('season-paused')) return;
+      const colors = BULBS[season];
+      for (let i = 0; i < 26; i++) {
+        const bit = document.createElement('i');
+        bit.className = 'season-bit';
+        bit.style.background = colors[i % colors.length];
+        box.appendChild(bit);
+        const a = Math.random() * 6.283, d = 90 + Math.random() * 190;
+        bit.animate([
+          { transform: 'translate(0,0) rotate(0)', opacity: 1 },
+          { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d * .7}px) rotate(${a * 200}deg)`, opacity: 0 }
+        ], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.1,.7,.3,1)' }).onfinish = () => bit.remove();
+      }
+    }
+
+    boxes.forEach(b => b.addEventListener('click', () => {
+      if (busy) return;
+      busy = true;
+      b.classList.add('open');
+      setTimeout(() => { busy = false; box.showModal(); next(); },
+        root.classList.contains('season-paused') ? 0 : 520);
+    }));
+    box.querySelector('[data-next]').addEventListener('click', next);
+    box.querySelector('.season-note-close').addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+    box.addEventListener('close', () => boxes.forEach(b => b.classList.remove('open')));
   }
 
   function startClock(target) {
