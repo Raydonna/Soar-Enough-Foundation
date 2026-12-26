@@ -8,8 +8,8 @@ function currentPage() {
   return p;
 }
 
-const LOGO_SVG = '<img src="images/SEFLOGO.png" alt="Soar Enough Foundation" class="logo-img">';
-const FOOTER_LOGO = '<img src="images/SEFLOGO.png" alt="Soar Enough Foundation" class="logo-img">';
+const LOGO_SVG = '<img src="images/web/logo.webp" width="96" height="96" alt="" class="logo-img">';
+const FOOTER_LOGO = '<img src="images/web/logo.webp" width="96" height="96" alt="" class="logo-img">';
 /* ---------- Navbar ---------- */
 function renderNavbar() {
   const page = currentPage();
@@ -30,7 +30,7 @@ function renderNavbar() {
           <a href="gallery.html"  class="${isActive('gallery.html')}">Gallery</a>
           <a href="contact.html"  class="${isActive('contact.html')}">Contact</a>
         </div>
-        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobileOverlay">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -83,7 +83,7 @@ function renderFooter() {
             <form id="footerNewsletterForm" class="footer-newsletter-form" action="https://formspree.io/f/xdeavlbk" method="POST">
               <input type="hidden" name="_subject" value="Newsletter signup from the Soar Enough Foundation website">
               <input type="text" name="_gotcha" class="form-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-              <input type="email" name="email" placeholder="Your email address" required>
+              <input type="email" name="email" autocomplete="email" aria-label="Email address" placeholder="Your email address" required>
               <button type="submit">Join</button>
             </form>
           </div>
@@ -124,12 +124,17 @@ function initHamburger() {
   const toggle = () => {
     const open = overlay.classList.toggle('active');
     btn.classList.toggle('active', open);
+    btn.setAttribute('aria-expanded', open);
     document.body.style.overflow = open ? 'hidden' : '';
   };
   btn.addEventListener('click', toggle);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && overlay.classList.contains('active')) toggle();
+  });
   overlay.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
     overlay.classList.remove('active');
     btn.classList.remove('active');
+    btn.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
   }));
 }

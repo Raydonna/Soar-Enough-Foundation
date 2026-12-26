@@ -205,10 +205,12 @@ function toggleFaq(btn) {
   document.querySelectorAll('.faq-item').forEach(i => {
     i.classList.remove('open');
     i.querySelector('.faq-answer').style.maxHeight = '0';
+    i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
   });
 
   if (!isOpen) {
     item.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
     answer.style.maxHeight = answer.scrollHeight + 'px';
   }
 }

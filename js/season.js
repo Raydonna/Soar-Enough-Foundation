@@ -42,11 +42,11 @@
      another season, put the image in /images and add a line here. */
   const FLYERS = {
     christmas: {
-      src: 'images/season-christmas.jpg', w: 828, h: 1020, name: 'Christmas',
+      src: 'images/season-christmas.jpg', small: 'images/web/season-christmas.webp', w: 828, h: 1020, name: 'Christmas',
       alt: 'Christmas flyer from Soar Enough Foundation: Wishing you a Merry Christmas. May the peace, joy, and hope of this season fill your heart and homes, and may the new year bring greater health, strength, and opportunities to live a more purposeful life.'
     },
     boxing: {
-      src: 'images/season-boxing.jpg', w: 828, h: 1028, name: 'Boxing Day',
+      src: 'images/season-boxing.jpg', small: 'images/web/season-boxing.webp', w: 828, h: 1028, name: 'Boxing Day',
       alt: 'Boxing Day flyer from Soar Enough Foundation: Wishing you a joyful Boxing Day filled with rest, good health, and quality time with your loved ones. Sport, health, wellness.'
     }
   };
@@ -187,7 +187,7 @@
          </div>`;
     const flyer = FLYERS[season];
     const picture = flyer && `<button type="button" class="season-flyer" aria-label="Open the ${flyer.name} flyer">
-      <img src="${flyer.src}" width="${flyer.w}" height="${flyer.h}" alt="${flyer.alt}" loading="lazy">
+      <img src="${flyer.small || flyer.src}" width="${flyer.w}" height="${flyer.h}" alt="${flyer.alt}" loading="lazy">
       <span>View full size</span></button>`;
     hero.insertAdjacentHTML('afterend', `
       <section class="season-greeting" aria-label="Season's greetings">
